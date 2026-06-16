@@ -1,0 +1,59 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    // ── Helper functions ─────────────────────────────────────
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+  return isSignedIn() &&
+    firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role == 'admin';
+  // ↑ Reads the Firestore users doc — exactly where your app stores roles.
+}
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isValidFile() {
+      // Allow PDF, doc, and common image formats (jpeg, png, gif, webp) up to 10 MB
+      return request.resource.size < 10 * 1024 * 1024 &&
+             (request.resource.contentType.matches('application/(pdf|msword|vnd\\.openxmlformats-officedocument\\.wordprocessingml\\.document)') ||
+              request.resource.contentType.matches('image/(jpeg|png|gif|webp)'));
+    }
+
+    // ── Internship reports ───────────────────────────────────
+    // Path: internships/{uid}/{filename}
+    match /internships/{uid}/{filename} {
+      allow read:   if isSignedIn();
+      allow create: if isOwner(uid) && isValidFile();
+      allow delete: if isOwner(uid) || isAdmin();
+    }
+
+    // ── Final Year Project documents ─────────────────────────
+    // Path: finalProjects/{uid}/{filename}
+    match /finalProjects/{uid}/{filename} {
+      allow read:   if isSignedIn();
+      allow create: if isOwner(uid) && isValidFile();
+      allow delete: if isOwner(uid) || isAdmin();
+    }
+
+    // ── Notifications attachments ─────────────────────────────
+    // Path: notifications/{filename}
+    match /notifications/{filename} {
+      allow read:   if isSignedIn();
+      allow create: if isSignedIn() && isValidFile();
+      allow delete: if isSignedIn();
+    }
+
+    // ── Profile pictures (optional future use) ───────────────
+    match /avatars/{uid}/{filename} {
+      allow read:   if isSignedIn();
+      allow write:  if isOwner(uid) &&
+                       request.resource.size < 2 * 1024 * 1024 &&
+                       request.resource.contentType.matches('image/.*');
+    }
+  }
+}

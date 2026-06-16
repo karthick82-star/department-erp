@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In — College ERP</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    .auth-page { background: linear-gradient(135deg, #f0f6ff 0%, #f8fafc 50%, #f0f9ff 100%); }
+    .auth-card { animation: slideUp .35s cubic-bezier(.4,0,.2,1); }
+    .demo-creds {
+      background: var(--blue-50); border: 1px solid var(--blue-100);
+      border-radius: var(--radius-sm); padding: 14px 16px; margin-bottom: 20px;
+    }
+    .demo-creds h4 { font-size: 12px; font-weight: 700; color: var(--blue-700); margin-bottom: 8px; text-transform: uppercase; letter-spacing: .05em; }
+    .demo-row { display: flex; justify-content: space-between; font-size: 12px; color: var(--slate-600); padding: 2px 0; }
+    .demo-row span { font-weight: 600; color: var(--slate-800); font-family: monospace; }
+    .auth-divider { text-align: center; position: relative; margin: 4px 0; }
+    .auth-divider::before { content:''; position:absolute; left:0; right:0; top:50%; height:1px; background:var(--slate-100); }
+    .auth-divider em { position:relative; background:var(--white); padding: 0 10px; font-size:11px; color:var(--slate-400); font-style:normal; }
+  </style>
+</head>
+<body>
+
+<div class="auth-page">
+  <div class="auth-container">
+    <div class="auth-logo">
+      <div class="auth-logo-icon">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5z"/>
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/>
+        </svg>
+      </div>
+      <h1>College ERP</h1>
+      <p>Integrated Academic Management System</p>
+    </div>
+
+    <div class="auth-card">
+      <!-- Role Tabs -->
+      <div class="auth-tabs">
+        <div class="auth-tab active" data-tab="admin" onclick="switchTab('admin')">Admin Portal</div>
+        <div class="auth-tab" data-tab="student" onclick="switchTab('student')">Student Portal</div>
+      </div>
+
+      <!-- Demo Credentials -->
+      <div class="demo-creds" id="demo-admin">
+        <h4>Demo Credentials</h4>
+        <div class="demo-row">Email <span>admin@college.edu</span></div>
+        <div class="demo-row">Password <span>admin123</span></div>
+      </div>
+      <div class="demo-creds hidden" id="demo-student">
+        <h4>Demo Credentials</h4>
+        <div class="demo-row">Email <span>student@college.edu</span></div>
+        <div class="demo-row">Password <span>student123</span></div>
+      </div>
+
+      <!-- Error -->
+      <div id="auth-error" class="auth-error hidden" style="margin-bottom:16px;">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <span id="auth-error-msg"></span>
+      </div>
+
+      <!-- Login Form -->
+      <form class="auth-form" id="login-form" onsubmit="handleLogin(event)">
+        <div class="auth-form-group">
+          <label for="email">Email Address</label>
+          <input type="email" id="email" class="auth-input" placeholder="you@college.edu" required autocomplete="email">
+        </div>
+        <div class="auth-form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" class="auth-input" placeholder="Enter your password" required autocomplete="current-password">
+        </div>
+        <button type="submit" class="auth-submit" id="login-btn">
+          <span id="login-btn-text">Sign In</span>
+          <svg id="login-spinner" class="hidden" style="width:18px;height:18px;animation:spin .8s linear infinite;border:2px solid rgba(255,255,255,.4);border-top-color:white;border-radius:50%;" viewBox="0 0 24 24"></svg>
+        </button>
+      </form>
+    </div>
+
+    <div class="auth-footer">
+      <p>© 2025 College ERP · Powered by Firebase &amp; Vanilla JS</p>
+    </div>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
+<script src="firebase/config.js"></script>
+<script>
+let currentTab = 'admin';
+
+function switchTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll('.auth-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
+  document.getElementById('demo-admin').classList.toggle('hidden', tab !== 'admin');
+  document.getElementById('demo-student').classList.toggle('hidden', tab !== 'student');
+  clearError();
+}
+
+function showError(msg) {
+  document.getElementById('auth-error').classList.remove('hidden');
+  document.getElementById('auth-error-msg').textContent = msg;
+}
+function clearError() { document.getElementById('auth-error').classList.add('hidden'); }
+
+async function handleLogin(e) {
+  e.preventDefault();
+  clearError();
+  const email = document.getElementById('email').value.trim();
+  const pass  = document.getElementById('password').value;
+  const btn   = document.getElementById('login-btn');
+  const txt   = document.getElementById('login-btn-text');
+  const spin  = document.getElementById('login-spinner');
+
+  btn.disabled = true; txt.textContent = 'Signing in…'; spin.classList.remove('hidden');
+
+  try {
+    const cred = await auth.signInWithEmailAndPassword(email, pass);
+    const doc  = await db.collection('users').doc(cred.user.uid).get();
+
+    if (!doc.exists) throw new Error('User profile not found. Contact administrator.');
+
+    const role = doc.data().role;
+    if (currentTab === 'admin' && role !== 'admin') throw new Error('This account is not an admin account.');
+    if (currentTab === 'student' && role !== 'student') throw new Error('This account is not a student account.');
+
+    window.location.href = role === 'admin' ? 'admin-dashboard.html' : 'student-dashboard.html';
+  } catch (err) {
+    let msg = err.message;
+    if (err.code === 'auth/user-not-found' || err.code === 'auth/wrong-password') msg = 'Invalid email or password.';
+    if (err.code === 'auth/too-many-requests') msg = 'Too many attempts. Try again later.';
+    showError(msg);
+    btn.disabled = false; txt.textContent = 'Sign In'; spin.classList.add('hidden');
+  }
+}
+
+// Auto redirect if already logged in
+auth.onAuthStateChanged(async user => {
+  if (!user) return;
+  try {
+    const doc = await db.collection('users').doc(user.uid).get();
+    if (!doc.exists) return;
+    const role = doc.data().role;
+    window.location.href = role === 'admin' ? 'admin-dashboard.html' : 'student-dashboard.html';
+  } catch {}
+});
+</script>
+</body>
+</html>

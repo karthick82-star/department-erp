@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>College ERP — Integrated Academic Management</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    .landing { min-height: 100vh; background: #ffffff; display: flex; flex-direction: column; }
+
+    /* NAV */
+    .land-nav {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 48px; height: 68px;
+      border-bottom: 1px solid var(--slate-100);
+      position: sticky; top: 0; background: rgba(255,255,255,.92);
+      backdrop-filter: blur(10px); z-index: 50;
+    }
+    .land-nav-logo { display: flex; align-items: center; gap: 12px; }
+    .land-nav-logo .logo-icon { width: 36px; height: 36px; background: linear-gradient(135deg, var(--blue-600), var(--blue-500)); border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+    .land-nav-logo .logo-icon svg { width: 20px; height: 20px; color: #fff; }
+    .land-nav-logo span { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 17px; font-weight: 800; color: var(--slate-900); }
+    .land-nav-actions { display: flex; gap: 10px; }
+
+    /* HERO */
+    .hero {
+      flex: 1; display: flex; align-items: center; justify-content: center;
+      flex-direction: column; text-align: center;
+      padding: 80px 24px 60px;
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--blue-50); border: 1px solid var(--blue-100);
+      color: var(--blue-700); font-size: 12px; font-weight: 700;
+      padding: 6px 14px; border-radius: 20px; margin-bottom: 28px;
+      letter-spacing: .03em; text-transform: uppercase;
+    }
+    .hero-badge span { width: 7px; height: 7px; background: var(--blue-500); border-radius: 50%; animation: pulse 2s infinite; }
+    .hero h1 {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: clamp(36px, 6vw, 68px); font-weight: 800;
+      color: var(--slate-900); line-height: 1.1; max-width: 780px;
+      letter-spacing: -.03em; margin-bottom: 22px;
+    }
+    .hero h1 em { font-style: normal; color: var(--blue-600); }
+    .hero p {
+      font-size: 18px; color: var(--slate-500); max-width: 520px;
+      line-height: 1.7; margin-bottom: 40px;
+    }
+    .hero-cta { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+
+    /* FEATURES */
+    .features {
+      padding: 80px 48px;
+      background: var(--slate-50);
+      border-top: 1px solid var(--slate-100);
+    }
+    .features-header { text-align: center; margin-bottom: 52px; }
+    .features-header h2 { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 34px; font-weight: 800; color: var(--slate-900); margin-bottom: 12px; }
+    .features-header p  { font-size: 16px; color: var(--slate-500); }
+
+    .features-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 24px; max-width: 1100px; margin: 0 auto;
+    }
+    .feature-card {
+      background: var(--white); border: 1px solid var(--slate-100);
+      border-radius: var(--radius-lg); padding: 28px;
+      transition: var(--transition); box-shadow: var(--shadow-sm);
+    }
+    .feature-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); }
+    .feature-icon {
+      width: 48px; height: 48px; border-radius: var(--radius-md);
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 18px;
+    }
+    .feature-icon svg { width: 24px; height: 24px; }
+    .feature-card h3 { font-size: 16px; font-weight: 700; color: var(--slate-900); margin-bottom: 8px; }
+    .feature-card p  { font-size: 13px; color: var(--slate-500); line-height: 1.6; }
+
+    /* PORTAL CARDS */
+    .portals {
+      padding: 80px 48px;
+    }
+    .portals-header { text-align: center; margin-bottom: 48px; }
+    .portals-header h2 { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 34px; font-weight: 800; color: var(--slate-900); margin-bottom: 10px; }
+    .portals-header p  { font-size: 16px; color: var(--slate-500); }
+
+    .portals-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 24px; max-width: 840px; margin: 0 auto;
+    }
+    .portal-card {
+      border-radius: var(--radius-xl); padding: 40px 36px;
+      border: 1px solid var(--slate-100); box-shadow: var(--shadow-sm);
+      transition: var(--transition);
+    }
+    .portal-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+    .portal-card.admin   { background: linear-gradient(135deg, var(--blue-600) 0%, var(--blue-800) 100%); }
+    .portal-card.student { background: var(--white); }
+    .portal-card .p-icon {
+      width: 58px; height: 58px; border-radius: var(--radius-md);
+      display: flex; align-items: center; justify-content: center; margin-bottom: 20px;
+    }
+    .portal-card.admin .p-icon   { background: rgba(255,255,255,.15); }
+    .portal-card.student .p-icon { background: var(--blue-50); }
+    .portal-card .p-icon svg { width: 28px; height: 28px; }
+    .portal-card.admin .p-icon svg   { color: white; }
+    .portal-card.student .p-icon svg { color: var(--blue-600); }
+    .portal-card h3 { font-size: 22px; font-weight: 800; margin-bottom: 10px; }
+    .portal-card.admin h3   { color: white; }
+    .portal-card.student h3 { color: var(--slate-900); }
+    .portal-card p  { font-size: 14px; line-height: 1.7; margin-bottom: 28px; }
+    .portal-card.admin p   { color: rgba(255,255,255,.75); }
+    .portal-card.student p { color: var(--slate-500); }
+    .portal-card ul { list-style: none; margin-bottom: 32px; display: flex; flex-direction: column; gap: 8px; }
+    .portal-card ul li { font-size: 13px; display: flex; align-items: center; gap: 9px; }
+    .portal-card.admin ul li   { color: rgba(255,255,255,.85); }
+    .portal-card.student ul li { color: var(--slate-600); }
+    .portal-card ul li::before { content: '✓'; font-weight: 800; flex-shrink: 0; }
+    .portal-card.admin ul li::before   { color: rgba(255,255,255,.6); }
+    .portal-card.student ul li::before { color: var(--blue-500); }
+    .portal-card .p-btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 11px 24px; border-radius: var(--radius-sm);
+      font-size: 14px; font-weight: 700; cursor: pointer;
+      transition: var(--transition); text-decoration: none; border: none;
+    }
+    .portal-card.admin .p-btn   { background: white; color: var(--blue-700); }
+    .portal-card.admin .p-btn:hover { background: var(--blue-50); }
+    .portal-card.student .p-btn { background: var(--blue-600); color: white; }
+    .portal-card.student .p-btn:hover { background: var(--blue-700); box-shadow: 0 4px 12px rgba(37,99,235,.3); }
+
+    /* FOOTER */
+    .land-footer {
+      padding: 32px 48px;
+      border-top: 1px solid var(--slate-100);
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 12px;
+    }
+    .land-footer p { font-size: 13px; color: var(--slate-400); }
+    .land-footer-links { display: flex; gap: 20px; }
+    .land-footer-links a { font-size: 13px; color: var(--slate-400); transition: var(--transition); }
+    .land-footer-links a:hover { color: var(--blue-600); }
+
+    @media (max-width: 768px) {
+      .land-nav { padding: 0 20px; }
+      .features { padding: 60px 20px; }
+      .portals  { padding: 60px 20px; }
+      .portals-grid { grid-template-columns: 1fr; }
+      .land-footer  { padding: 24px 20px; flex-direction: column; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+<div class="landing">
+
+  <!-- ── Nav ── -->
+  <nav class="land-nav">
+    <div class="land-nav-logo">
+      <div class="logo-icon">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/></svg>
+      </div>
+      <span>College ERP</span>
+    </div>
+    <div class="land-nav-actions">
+      <a href="login.html" class="btn btn-secondary btn-sm">Sign In</a>
+      <a href="login.html" class="btn btn-primary btn-sm">Get Started</a>
+    </div>
+  </nav>
+
+  <!-- ── Hero ── -->
+  <section class="hero">
+    <div class="hero-badge"><span></span> Academic Year 2024–25</div>
+    <h1>Your College, <em>Fully Connected</em> & Organized</h1>
+    <p>A modern ERP system built for colleges — manage students, internship projects, and final year projects with ease.</p>
+    <div class="hero-cta">
+      <a href="login.html" class="btn btn-primary btn-lg">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width:18px;height:18px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/></svg>
+        Sign In to Portal
+      </a>
+      <a href="#portals" class="btn btn-outline btn-lg">Explore Features</a>
+    </div>
+  </section>
+
+  <!-- ── Features ── -->
+  <section class="features">
+    <div class="features-header">
+      <h2>Everything You Need</h2>
+      <p>From student records to project approvals — one platform handles it all.</p>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon" style="background:var(--blue-50);color:var(--blue-600);">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        </div>
+        <h3>Student Management</h3>
+        <p>Add, edit, and manage student profiles with full details including department, year, and contact information.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:var(--green-50);color:var(--green-600);">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+        </div>
+        <h3>Internship Tracking</h3>
+        <p>Students submit internship reports; admins review, approve or reject with real-time status updates.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:var(--amber-50);color:var(--amber-600);">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+        </div>
+        <h3>Final Year Projects</h3>
+        <p>Streamlined FYP submission with documentation upload and guide assignment tracking.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:var(--red-50);color:var(--red-600);">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+        </div>
+        <h3>Cloud File Storage</h3>
+        <p>Upload and store project reports and documentation securely using Firebase Storage — downloadable anytime.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:var(--blue-50);color:var(--blue-600);">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+        </div>
+        <h3>Instant Notifications</h3>
+        <p>Admins send targeted broadcast notifications to students directly through the platform.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:var(--green-50);color:var(--green-600);">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+        </div>
+        <h3>Role-Based Access</h3>
+        <p>Separate admin and student portals with Firebase Authentication securing every route and data access.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Portals ── -->
+  <section class="portals" id="portals">
+    <div class="portals-header">
+      <h2>Two Portals, One System</h2>
+      <p>Built for both administrators and students with role-appropriate access.</p>
+    </div>
+    <div class="portals-grid">
+      <!-- Admin -->
+      <div class="portal-card admin">
+        <div class="p-icon">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+        </div>
+        <h3>Admin Portal</h3>
+        <p>Full control over students, projects, and communications.</p>
+        <ul>
+          <li>Manage student accounts</li>
+          <li>Review &amp; approve projects</li>
+          <li>Send broadcast notifications</li>
+          <li>View analytics dashboard</li>
+          <li>Download project reports</li>
+        </ul>
+        <a href="login.html" class="p-btn">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width:16px;height:16px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14"/></svg>
+          Admin Sign In
+        </a>
+      </div>
+      <!-- Student -->
+      <div class="portal-card student">
+        <div class="p-icon">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/></svg>
+        </div>
+        <h3>Student Portal</h3>
+        <p>Your personal academic hub for projects and updates.</p>
+        <ul>
+          <li>Submit internship projects</li>
+          <li>Submit final year projects</li>
+          <li>Track approval status</li>
+          <li>Receive notifications</li>
+          <li>Download uploaded documents</li>
+        </ul>
+        <a href="login.html" class="p-btn">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width:16px;height:16px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14"/></svg>
+          Student Sign In
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Footer ── -->
+  <footer class="land-footer">
+    <p>© 2025 College ERP · Built with Firebase &amp; Vanilla JS · Open Source on GitHub</p>
+    <div class="land-footer-links">
+      <a href="login.html">Sign In</a>
+      <a href="https://firebase.google.com" target="_blank" rel="noopener">Firebase Docs</a>
+      <a href="https://github.com" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </footer>
+
+</div>
+
+<!-- Firebase App (REQUIRED - must be first) -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+
+<!-- Firebase Auth (for login) -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+
+<!-- Firebase Firestore -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+
+<!-- Firebase Storage ← YOU ARE LIKELY MISSING THIS -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
+
+<!-- Your config MUST come after all Firebase scripts -->
+<script src="firebase/config.js"></script>
+<script>
+  auth.onAuthStateChanged(async user => {
+    if (!user) return;
+    try {
+      const doc = await db.collection('users').doc(user.uid).get();
+      if (!doc.exists) return;
+      window.location.href = doc.data().role === 'admin' ? 'admin-dashboard.html' : 'student-dashboard.html';
+    } catch {}
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>College ERP — Setup & Seed</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    body { background: var(--slate-50); display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 24px; }
+    .setup-card { background: white; border-radius: var(--radius-xl); box-shadow: var(--shadow-lg); padding: 40px; max-width: 560px; width: 100%; border: 1px solid var(--slate-100); }
+    .setup-header { text-align: center; margin-bottom: 32px; }
+    .setup-icon { width: 56px; height: 56px; background: linear-gradient(135deg, var(--blue-600), var(--blue-500)); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; }
+    .setup-icon svg { width: 28px; height: 28px; color: white; }
+    .setup-header h1 { font-size: 24px; font-weight: 800; color: var(--slate-900); }
+    .setup-header p  { font-size: 14px; color: var(--slate-400); margin-top: 6px; }
+    .log-box { background: var(--slate-900); border-radius: var(--radius-md); padding: 20px; min-height: 200px; max-height: 340px; overflow-y: auto; font-family: 'Courier New', monospace; font-size: 13px; margin: 24px 0; }
+    .log-line { margin-bottom: 6px; }
+    .log-line.ok   { color: #4ade80; }
+    .log-line.err  { color: #f87171; }
+    .log-line.info { color: #93c5fd; }
+    .log-line.warn { color: #fbbf24; }
+    .cred-box { background: var(--blue-50); border: 1px solid var(--blue-100); border-radius: var(--radius-md); padding: 18px 20px; }
+    .cred-box h4 { font-size: 13px; font-weight: 700; color: var(--blue-700); margin-bottom: 10px; text-transform: uppercase; letter-spacing: .05em; }
+    .cred-row { display: flex; justify-content: space-between; font-size: 13px; color: var(--slate-600); padding: 4px 0; border-bottom: 1px solid var(--blue-100); }
+    .cred-row:last-child { border-bottom: none; }
+    .cred-row strong { font-family: monospace; color: var(--slate-900); }
+    .warning-box { background: var(--amber-50); border: 1px solid #fde68a; border-radius: var(--radius-md); padding: 14px 16px; font-size: 13px; color: var(--amber-600); margin-bottom: 20px; display: flex; gap: 10px; align-items: flex-start; }
+    .warning-box svg { width: 18px; height: 18px; flex-shrink: 0; margin-top: 1px; }
+  </style>
+</head>
+<body>
+<div class="setup-card">
+  <div class="setup-header">
+    <div class="setup-icon">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+    </div>
+    <h1>Database Setup</h1>
+    <p>Creates demo admin &amp; student accounts in Firebase</p>
+  </div>
+
+  <div class="warning-box">
+    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+    <span><strong>One-time use only.</strong> Run this page once to seed demo data, then delete <code>setup.html</code> from your repository for security.</span>
+  </div>
+
+  <div class="cred-box" style="margin-bottom:20px;">
+    <h4>Demo Credentials (will be created)</h4>
+    <div class="cred-row">Admin Email <strong>admin@college.edu</strong></div>
+    <div class="cred-row">Admin Password <strong>admin123</strong></div>
+    <div class="cred-row">Student Email <strong>student@college.edu</strong></div>
+    <div class="cred-row">Student Password <strong>student123</strong></div>
+  </div>
+
+  <button class="btn btn-primary" id="seed-btn" onclick="runSetup()" style="width:100%;justify-content:center;height:46px;font-size:15px;">
+    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width:18px;height:18px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+    Run Database Setup
+  </button>
+
+  <div class="log-box" id="log-box">
+    <div class="log-line info">▶ Ready. Click "Run Database Setup" to begin…</div>
+  </div>
+
+  <div id="done-actions" style="display:none;gap:10px;justify-content:center;flex-wrap:wrap;" class="flex">
+    <a href="login.html" class="btn btn-primary">Go to Login</a>
+    <a href="index.html" class="btn btn-secondary">Back to Home</a>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-storage-compat.js"></script>
+<script src="firebase/config.js"></script>
+<script>
+const logBox = document.getElementById('log-box');
+
+function log(msg, type = 'info') {
+  const div = document.createElement('div');
+  div.className = `log-line ${type}`;
+  const prefix = { ok: '✓', err: '✗', info: '→', warn: '⚠' }[type] || '→';
+  div.textContent = `${prefix} ${msg}`;
+  logBox.appendChild(div);
+  logBox.scrollTop = logBox.scrollHeight;
+}
+
+async function createUser(email, password, role, profileData) {
+  log(`Creating ${role} account: ${email}`, 'info');
+  try {
+    const cred = await auth.createUserWithEmailAndPassword(email, password);
+    const uid  = cred.user.uid;
+    log(`Auth account created → UID: ${uid}`, 'ok');
+
+    await db.collection('users').doc(uid).set({
+      uid, email, role,
+      name: profileData.name,
+      createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+    });
+    log(`users/${uid} document created`, 'ok');
+
+    if (role === 'student') {
+      await db.collection('students').doc(uid).set({
+        uid, email, ...profileData,
+        status: 'active',
+        createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+      });
+      log(`students/${uid} document created`, 'ok');
+    }
+
+    if (role === 'admin') {
+      await db.collection('admins').doc(uid).set({
+        uid, email, ...profileData,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+      });
+      log(`admins/${uid} document created`, 'ok');
+    }
+
+    await auth.signOut();
+    return uid;
+  } catch (err) {
+    if (err.code === 'auth/email-already-in-use') {
+      log(`${email} already exists — skipping creation`, 'warn');
+      return null;
+    }
+    throw err;
+  }
+}
+
+async function seedSampleData(studentUid) {
+  if (!studentUid) { log('Skipping sample data (student already existed)', 'warn'); return; }
+
+  log('Seeding sample internship project…', 'info');
+  await db.collection('internships').add({
+    title:       'Web Application Development Internship',
+    company:     'TechSoft Solutions Pvt Ltd',
+    domain:      'React.js, Node.js, Firebase',
+    duration:    '2 months',
+    description: 'Developed a full-stack web application for inventory management using React.js frontend and Node.js backend with Firebase Firestore database.',
+    reportURL:   '',
+    studentId:   studentUid,
+    studentName: 'Demo Student',
+    rollNo:      'CS2021001',
+    status:      'submitted',
+    createdAt:   firebase.firestore.FieldValue.serverTimestamp(),
+  });
+  log('Sample internship project created', 'ok');
+
+  log('Seeding sample final year project…', 'info');
+  await db.collection('finalProjects').add({
+    title:       'Smart Campus Management System using IoT',
+    guide:       'Dr. R. Krishnamurthy',
+    domain:      'IoT, Machine Learning, React Native',
+    teamSize:    '4',
+    description: 'An IoT-based smart campus system that automates energy management, monitors campus facilities, and provides real-time analytics using ML algorithms.',
+    docURL:      '',
+    studentId:   studentUid,
+    studentName: 'Demo Student',
+    rollNo:      'CS2021001',
+    status:      'pending',
+    createdAt:   firebase.firestore.FieldValue.serverTimestamp(),
+  });
+  log('Sample final year project created', 'ok');
+
+  log('Seeding sample notifications…', 'info');
+  await db.collection('notifications').add({
+    title:      'Welcome to College ERP!',
+    message:    'The new ERP system is live. You can now submit your internship and final year projects through the student portal. Contact admin for any issues.',
+    targetRole: 'all',
+    sentBy:     'Admin',
+    createdAt:  firebase.firestore.FieldValue.serverTimestamp(),
+  });
+  await db.collection('notifications').add({
+    title:      'FYP Submission Deadline — 30th June 2025',
+    message:    'All Final Year Project proposals must be submitted by 30th June 2025. Late submissions will not be accepted. Please ensure your documentation is complete.',
+    targetRole: 'student',
+    sentBy:     'Admin',
+    createdAt:  firebase.firestore.FieldValue.serverTimestamp(),
+  });
+  log('Sample notifications created', 'ok');
+}
+
+async function runSetup() {
+  const btn = document.getElementById('seed-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<div style="width:18px;height:18px;border:2px solid rgba(255,255,255,.4);border-top-color:white;border-radius:50%;animation:spin .8s linear infinite;"></div> Setting up…';
+  logBox.innerHTML = '';
+
+  log('Starting College ERP database setup…', 'info');
+  log('────────────────────────────────────', 'info');
+
+  try {
+    // 1. Admin account
+    log('STEP 1: Creating Admin Account', 'info');
+    await createUser('admin@college.edu', 'admin123', 'admin', {
+      name:       'System Administrator',
+      department: 'Administration',
+      phone:      '+91 98765 00001',
+    });
+
+    log('────────────────────────────────────', 'info');
+
+    // 2. Student account
+    log('STEP 2: Creating Student Account', 'info');
+    const studentUid = await createUser('student@college.edu', 'student123', 'student', {
+      name:       'Demo Student',
+      rollNo:     'CS2021001',
+      department: 'Computer Science & Engineering',
+      year:       '4th Year',
+      phone:      '+91 98765 43210',
+      address:    '12, Gandhi Nagar, Chennai - 600001, Tamil Nadu',
+    });
+
+    log('────────────────────────────────────', 'info');
+
+    // 3. Seed sample data
+    log('STEP 3: Seeding Sample Data', 'info');
+    await seedSampleData(studentUid);
+
+    log('────────────────────────────────────', 'info');
+    log('Setup completed successfully! 🎉', 'ok');
+    log('You can now sign in using the demo credentials.', 'ok');
+
+    document.getElementById('done-actions').style.display = 'flex';
+
+  } catch (err) {
+    log(`FATAL ERROR: ${err.message}`, 'err');
+    log('Check your Firebase config in firebase/config.js', 'warn');
+    log('Make sure Email/Password auth is enabled in Firebase Console', 'warn');
+    btn.disabled = false;
+    btn.innerHTML = 'Retry Setup';
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ── Helper functions ─────────────────────────────────────
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+  return isSignedIn() &&
+    firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role == 'admin';
+  // ↑ Reads the Firestore users doc — exactly where your app stores roles.
+}
+
+    function isStudent() {
+      return isSignedIn() &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'student';
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    // ── users collection ─────────────────────────────────────
+    // Users can read their own profile; admins can read all
+    match /users/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+      allow create: if isAdmin();
+      allow update: if isOwner(uid) || isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // ── students collection ──────────────────────────────────
+    match /students/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+      allow create: if isAdmin();
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // ── internships collection ───────────────────────────────
+    match /internships/{docId} {
+      // Students can read/create their own; admins can read/update all
+      allow read: if isAdmin() ||
+        (isStudent() && resource.data.studentId == request.auth.uid);
+      allow create: if isStudent() &&
+        request.resource.data.studentId == request.auth.uid;
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // ── finalProjects collection ─────────────────────────────
+    match /finalProjects/{docId} {
+      allow read: if isAdmin() ||
+        (isStudent() && resource.data.studentId == request.auth.uid);
+      allow create: if isStudent() &&
+        request.resource.data.studentId == request.auth.uid;
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // ── notifications collection ─────────────────────────────
+    match /notifications/{docId} {
+      // Admins create; all signed-in users can read
+      allow read: if isSignedIn();
+      allow create: if isAdmin();
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
+    }
+  }
+}
